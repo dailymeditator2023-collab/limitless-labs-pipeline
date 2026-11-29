@@ -34,13 +34,14 @@ jobs:
       - name: Lint with flake8
         run: |
           # Stop on syntax errors or undefined names
-          flake8 *.py --count --select=E9,F63,F7,F82 --show-source --statistics
-          # Warnings (non-blocking)
-          flake8 *.py --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          # Style warnings (non-blocking)
+          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
       
-      - name: Check for common issues
+      - name: Check for hardcoded secrets
         run: |
-          echo "Checking for debug prints..."
-          ! grep -rn "print(" *.py --include="*.py" | grep -v "# debug" | grep -v "def print" || true
           echo "Checking for hardcoded secrets..."
-          ! grep -rn "pat[A-Za-z0-9]" *.py || echo "⚠️ Possible hardcoded PAT found"
+          if grep -rnE "pat[A-Za-z0-9]{12,}|sk-[A-Za-z0-9]{20,}|eyJhbGciOiJIUzI1NiIs" . --include="*.py" --include="*.js" --include="*.mjs"; then
+            echo "ERROR: Possible hardcoded secret found"
+            exit 1
+          fi

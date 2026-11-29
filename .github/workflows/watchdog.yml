@@ -39,6 +39,7 @@ jobs:
       - name: Run watchdog checks
         id: watchdog
         run: |
+          set -o pipefail
           python scripts/watchdog_checks.py 2>&1 | tee watchdog_output.txt
         continue-on-error: true
 
